@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AgriPulse Pakistan - Agriculture Information & Guidance Form</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- GUI Menu Bar -->
+  <nav class="gui-menu-bar" role="menubar" aria-label="Main navigation">
+    <div class="menu-left">
+      <button class="menu-item" id="menuFile" aria-haspopup="true" aria-label="File menu">
+        <span class="menu-icon">📄</span>
+        <span>File</span>
+      </button>
+      <button class="menu-item" id="menuEdit" aria-haspopup="true" aria-label="Edit menu">
+        <span class="menu-icon">✏️</span>
+        <span>Edit</span>
+      </button>
+      <button class="menu-item" id="menuView" aria-haspopup="true" aria-label="View menu">
+        <span class="menu-icon">👁️</span>
+        <span>View</span>
+      </button>
+      <button class="menu-item" id="menuHelp" aria-haspopup="true" aria-label="Help menu">
+        <span class="menu-icon">❓</span>
+        <span>Help</span>
+      </button>
+    </div>
+    <div class="menu-right">
+      <button class="menu-item quick-action" id="quickSave" title="Quick Save (Ctrl+S)">
+        <span class="menu-icon">💾</span>
+        <span>Save</span>
+      </button>
+      <button class="menu-item quick-action" id="quickReset" title="Reset Form (Esc)">
+        <span class="menu-icon">🔄</span>
+        <span>Reset</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Dropdown Menus -->
+  <div class="dropdown-menu" id="fileMenu" role="menu" aria-labelledby="menuFile">
+    <button class="dropdown-item" role="menuitem">
+      <span class="menu-icon">📥</span>
+      <span>Import Data</span>
+      <span class="shortcut">Ctrl+I</span>
+    </button>
+    <button class="dropdown-item" role="menuitem">
+      <span class="menu-icon">📤</span>
+      <span>Export Data</span>
+      <span class="shortcut">Ctrl+E</span>
+    </button>
+    <div class="dropdown-divider"></div>
+    <button class="dropdown-item" role="menuitem" id="menuPrint">
+      <span class="menu-icon">🖨️</span>
+      <span>Print Form</span>
+      <span class="shortcut">Ctrl+P</span>
+    </button>
+  </div>
+
+  <div class="dropdown-menu" id="editMenu" role="menu" aria-labelledby="menuEdit">
+    <button class="dropdown-item" role="menuitem" id="menuUndo">
+      <span class="menu-icon">↶</span>
+      <span>Undo</span>
+      <span class="shortcut">Ctrl+Z</span>
+    </button>
+    <button class="dropdown-item" role="menuitem" id="menuRedo">
+      <span class="menu-icon">↷</span>
+      <span>Redo</span>
+      <span class="shortcut">Ctrl+Y</span>
+    </button>
+    <div class="dropdown-divider"></div>
+    <button class="dropdown-item" role="menuitem" id="menuClear">
+      <span class="menu-icon">🗑️</span>
+      <span>Clear All</span>
+    </button>
+  </div>
+
+  <div class="dropdown-menu" id="viewMenu" role="menu" aria-labelledby="menuView">
+    <button class="dropdown-item" role="menuitem" id="toggleMouse">
+      <span class="menu-icon">🖱️</span>
+      <span>Mouse Interaction</span>
+      <span class="menu-check">✓</span>
+    </button>
+    <button class="dropdown-item" role="menuitem" id="toggleVoice">
+      <span class="menu-icon">🎤</span>
+      <span>Voice Control</span>
+      <span class="menu-check">✓</span>
+    </button>
+    <div class="dropdown-divider"></div>
+    <button class="dropdown-item" role="menuitem" id="menuZoomIn">
+      <span class="menu-icon">🔍+</span>
+      <span>Zoom In</span>
+      <span class="shortcut">Ctrl++</span>
+    </button>
+    <button class="dropdown-item" role="menuitem" id="menuZoomOut">
+      <span class="menu-icon">🔍-</span>
+      <span>Zoom Out</span>
+      <span class="shortcut">Ctrl+-</span>
+    </button>
+  </div>
+
+  <div class="dropdown-menu" id="helpMenu" role="menu" aria-labelledby="menuHelp">
+    <button class="dropdown-item" role="menuitem" id="menuHelpGuide">
+      <span class="menu-icon">📖</span>
+      <span>User Guide</span>
+      <span class="shortcut">F1</span>
+    </button>
+    <button class="dropdown-item" role="menuitem" id="menuKeyboard">
+      <span class="menu-icon">⌨️</span>
+      <span>Keyboard Shortcuts</span>
+    </button>
+    <div class="dropdown-divider"></div>
+    <button class="dropdown-item" role="menuitem" id="menuAbout">
+      <span class="menu-icon">ℹ️</span>
+      <span>About</span>
+    </button>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="gui-toolbar" role="toolbar" aria-label="Form tools">
+    <div class="toolbar-group">
+      <button class="toolbar-btn" id="toolNew" title="New Form (Ctrl+N)">
+        <span class="tool-icon">📄</span>
+        <span class="tool-label">New</span>
+      </button>
+      <button class="toolbar-btn" id="toolSave" title="Save (Ctrl+S)">
+        <span class="tool-icon">💾</span>
+        <span class="tool-label">Save</span>
+      </button>
+      <div class="toolbar-separator"></div>
+      <button class="toolbar-btn" id="toolUndo" title="Undo (Ctrl+Z)">
+        <span class="tool-icon">↶</span>
+        <span class="tool-label">Undo</span>
+      </button>
+      <button class="toolbar-btn" id="toolRedo" title="Redo (Ctrl+Y)">
+        <span class="tool-icon">↷</span>
+        <span class="tool-label">Redo</span>
+      </button>
+    </div>
+    <div class="toolbar-group">
+      <div class="toolbar-separator"></div>
+      <button class="toolbar-btn" id="toolVoice" title="Toggle Voice Control (Ctrl+V)">
+        <span class="tool-icon">🎤</span>
+        <span class="tool-label">Voice</span>
+      </button>
+      <button class="toolbar-btn" id="toolLocation" title="Get Location">
+        <span class="tool-icon">📍</span>
+        <span class="tool-label">Location</span>
+      </button>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="window-header">
+      <h1 class="window-title">
+        <span class="window-icon">🌾</span>
+        AgriPulse Pakistan - Agriculture Information Form
+      </h1>
+      <div class="window-controls">
+        <button class="window-btn minimize" title="Minimize" aria-label="Minimize window">−</button>
+        <button class="window-btn maximize" title="Maximize" aria-label="Maximize window">□</button>
+        <button class="window-btn close" title="Close" aria-label="Close window">×</button>
+      </div>
+    </div>
+    
+    <!-- Progress Bar -->
+    <div class="gui-progress-container">
+      <div class="progress-label">
+        <span>Form Completion</span>
+        <span class="progress-percentage" id="progressPercentage">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Menu-Based Navigation -->
+    <nav class="menu-based-nav" role="navigation" aria-label="Form sections navigation">
+      <div class="nav-menu-container">
+        <h3 class="nav-menu-title">Navigate to Section:</h3>
+        <ul class="nav-menu-list" role="menubar">
+          <li class="nav-menu-item" role="menuitem">
+            <button class="nav-menu-btn" data-section="1" aria-label="Go to Farmer Information section">
+              <span class="nav-icon">🌾</span>
+              <span class="nav-label">1. Farmer Info</span>
+              <span class="nav-arrow">→</span>
+            </button>
+          </li>
+          <li class="nav-menu-item" role="menuitem">
+            <button class="nav-menu-btn" data-section="2" aria-label="Go to Farm Location section">
+              <span class="nav-icon">📍</span>
+              <span class="nav-label">2. Farm Location</span>
+              <span class="nav-arrow">→</span>
+            </button>
+          </li>
+          <li class="nav-menu-item" role="menuitem">
+            <button class="nav-menu-btn" data-section="3" aria-label="Go to Farm Type section">
+              <span class="nav-icon">🏡</span>
+              <span class="nav-label">3. Farm Type</span>
+              <span class="nav-arrow">→</span>
+            </button>
+          </li>
+          <li class="nav-menu-item" role="menuitem">
+            <button class="nav-menu-btn" data-section="4" aria-label="Go to Crops section">
+              <span class="nav-icon">🌾</span>
+              <span class="nav-label">4. Crops</span>
+              <span class="nav-arrow">→</span>
+            </button>
+          </li>
+          <li class="nav-menu-item" role="menuitem">
+            <button class="nav-menu-btn" data-section="5" aria-label="Go to Livestock section">
+              <span class="nav-icon">🐄</span>
+              <span class="nav-label">5. Livestock</span>
+              <span class="nav-arrow">→</span>
+            </button>
+          </li>
+          <li class="nav-menu-item" role="menuitem">
+            <button class="nav-menu-btn" data-section="6" aria-label="Go to Irrigation section">
+              <span class="nav-icon">💧</span>
+              <span class="nav-label">6. Irrigation</span>
+              <span class="nav-arrow">→</span>
+            </button>
+          </li>
+          <li class="nav-menu-item" role="menuitem">
+            <button class="nav-menu-btn" data-section="7" aria-label="Go to Fertilizer section">
+              <span class="nav-icon">🌱</span>
+              <span class="nav-label">7. Fertilizer</span>
+              <span class="nav-arrow">→</span>
+            </button>
+          </li>
+          <li class="nav-menu-item" role="menuitem">
+            <button class="nav-menu-btn" data-section="8" aria-label="Go to Yield section">
+              <span class="nav-icon">📊</span>
+              <span class="nav-label">8. Crop Yield</span>
+              <span class="nav-arrow">→</span>
+            </button>
+          </li>
+          <li class="nav-menu-item" role="menuitem">
+            <button class="nav-menu-btn" data-section="9" aria-label="Go to Challenges section">
+              <span class="nav-icon">⚠️</span>
+              <span class="nav-label">9. Challenges</span>
+              <span class="nav-arrow">→</span>
+            </button>
+          </li>
+          <li class="nav-menu-item" role="menuitem">
+            <button class="nav-menu-btn" data-section="10" aria-label="Go to Guidance section">
+              <span class="nav-icon">📚</span>
+              <span class="nav-label">10. Guidance</span>
+              <span class="nav-arrow">→</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Breadcrumb Navigation -->
+    <div class="breadcrumb-nav" role="navigation" aria-label="Breadcrumb">
+      <ol class="breadcrumb-list">
+        <li class="breadcrumb-item">
+          <button class="breadcrumb-link" data-section="0">Home</button>
+        </li>
+        <li class="breadcrumb-separator">/</li>
+        <li class="breadcrumb-item active">
+          <span id="currentBreadcrumb">Select Section</span>
+        </li>
+      </ol>
+    </div>
+
+    <div class="controls-container">
+      <div class="mouse-toggle-container">
+        <label for="mouseToggle" class="mouse-toggle-label">
+          <input type="checkbox" id="mouseToggle" aria-label="Enable mouse interaction">
+          <span>Enable Mouse Interaction</span>
+        </label>
+      </div>
+      <div class="voice-control-container">
+        <button type="button" id="voiceToggle" class="voice-btn" aria-label="Toggle voice control">
+          <span class="voice-icon">🎤</span>
+          <span class="voice-label">Voice Control</span>
+          <span class="voice-status" id="voiceStatus" aria-live="polite">Off</span>
+        </button>
+        <div class="voice-commands-hint" id="voiceCommandsHint" style="display: none;">
+          <p><strong>Voice Commands:</strong></p>
+          <ul>
+            <li>"Go to [section name]" - Navigate to section</li>
+            <li>"Fill [field name]" - Start voice input for field</li>
+            <li>"Get location" / "Get my location" - Get current location</li>
+            <li>"Show location" / "Show map" - Focus on map section</li>
+            <li>"Feedback" / "Provide feedback" - Open feedback form</li>
+            <li>"Submit form" - Submit the form</li>
+            <li>"Reset form" - Reset the form</li>
+            <li>"Read field" - Read current field information</li>
+            <li>"Next field" / "Previous field" - Navigate fields</li>
+            <li>"Stop listening" - Stop voice recognition</li>
+          </ul>
+        </div>
+      </div>
+      <p class="keyboard-hint">Press Tab to navigate, Enter to submit, Escape to reset | Voice: Ctrl+V to toggle or say "Start voice"</p>
+    </div>
+    <!-- Direct Manipulation Controls -->
+    <div class="dmi-controls">
+      <div class="dmi-toggle-group">
+        <label class="dmi-toggle-label">
+          <input type="checkbox" id="dragDropToggle" aria-label="Enable drag and drop for sections">
+          <span class="dmi-toggle-text">
+            <span class="dmi-icon">🖱️</span>
+            <span>Drag & Drop Sections</span>
+          </span>
+        </label>
+        <label class="dmi-toggle-label">
+          <input type="checkbox" id="resizeToggle" aria-label="Enable resizable form elements">
+          <span class="dmi-toggle-text">
+            <span class="dmi-icon">↔️</span>
+            <span>Resizable Elements</span>
+          </span>
+        </label>
+        <label class="dmi-toggle-label">
+          <input type="checkbox" id="gestureToggle" aria-label="Enable gesture controls">
+          <span class="dmi-toggle-text">
+            <span class="dmi-icon">👆</span>
+            <span>Gesture Controls</span>
+          </span>
+        </label>
+        <button type="button" class="gesture-help-btn" id="gestureHelpBtn" title="Show gesture help" aria-label="Show gesture control instructions">
+          <span>❓</span>
+          <span>How to Use Gestures</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Gesture Help Modal -->
+    <div class="gesture-help-modal" id="gestureHelpModal" role="dialog" aria-labelledby="gestureHelpTitle" aria-hidden="true">
+      <div class="gesture-help-content">
+        <div class="gesture-help-header">
+          <h2 id="gestureHelpTitle">Gesture Control Guide</h2>
+          <button class="gesture-help-close" id="gestureHelpClose" aria-label="Close gesture help">×</button>
+        </div>
+        <div class="gesture-help-body">
+          <div class="gesture-section">
+            <h3>📱 Touch Gestures (Mobile/Tablet)</h3>
+            <div class="gesture-item">
+              <div class="gesture-icon-large">👉</div>
+              <div class="gesture-info">
+                <strong>Swipe Right</strong>
+                <p>Navigate to the next form section</p>
+              </div>
+            </div>
+            <div class="gesture-item">
+              <div class="gesture-icon-large">👈</div>
+              <div class="gesture-info">
+                <strong>Swipe Left</strong>
+                <p>Navigate to the previous form section</p>
+              </div>
+            </div>
+            <div class="gesture-item">
+              <div class="gesture-icon-large">👆👆</div>
+              <div class="gesture-info">
+                <strong>Double Tap</strong>
+                <p>On input fields: Select all text<br>On sections: Toggle section visibility</p>
+              </div>
+            </div>
+            <div class="gesture-item">
+              <div class="gesture-icon-large">🤏</div>
+              <div class="gesture-info">
+                <strong>Pinch Zoom</strong>
+                <p>Use two fingers to pinch in/out to zoom the form</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="gesture-section">
+            <h3>🖱️ Mouse Gestures (Desktop)</h3>
+            <div class="gesture-item">
+              <div class="gesture-icon-large">🖱️→</div>
+              <div class="gesture-info">
+                <strong>Click & Drag Right</strong>
+                <p>Navigate to next section (drag more than 50px)</p>
+              </div>
+            </div>
+            <div class="gesture-item">
+              <div class="gesture-icon-large">🖱️←</div>
+              <div class="gesture-info">
+                <strong>Click & Drag Left</strong>
+                <p>Navigate to previous section</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="gesture-section">
+            <h3>⌨️ Keyboard Gestures</h3>
+            <div class="gesture-item">
+              <div class="gesture-icon-large">⌨️</div>
+              <div class="gesture-info">
+                <strong>Ctrl + Arrow Keys</strong>
+                <p>Ctrl + → : Next section<br>Ctrl + ← : Previous section</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="gesture-section">
+            <h3>🎯 How to Enable</h3>
+            <ol class="gesture-steps">
+              <li>Check the <strong>"Gesture Controls"</strong> checkbox above</li>
+              <li>You'll see a confirmation message</li>
+              <li>Start using gestures immediately!</li>
+            </ol>
+          </div>
+
+          <div class="gesture-tip">
+            <strong>💡 Tip:</strong> Gesture controls work best on touch devices. On desktop, use mouse drag gestures or keyboard shortcuts.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step-by-Step Wizard Mode Toggle -->
+    <div class="wizard-mode-toggle">
+      <label class="wizard-toggle-label">
+        <input type="checkbox" id="wizardModeToggle" aria-label="Enable step-by-step wizard mode">
+        <span class="wizard-toggle-text">
+          <span class="wizard-icon">🧙</span>
+          <span>Wizard Mode: Step-by-Step Guidance</span>
+        </span>
+      </label>
+    </div>
+
+    <!-- Wizard Navigation -->
+    <div class="wizard-nav" id="wizardNav" style="display: none;">
+      <button class="wizard-btn prev" id="wizardPrev" disabled>
+        <span>← Previous</span>
+      </button>
+      <div class="wizard-steps">
+        <span class="wizard-step-info">
+          Step <span id="currentStep">1</span> of <span id="totalSteps">10</span>
+        </span>
+        <div class="wizard-step-indicator">
+          <div class="wizard-step" data-step="1" data-complete="false">1</div>
+          <div class="wizard-step" data-step="2" data-complete="false">2</div>
+          <div class="wizard-step" data-step="3" data-complete="false">3</div>
+          <div class="wizard-step" data-step="4" data-complete="false">4</div>
+          <div class="wizard-step" data-step="5" data-complete="false">5</div>
+          <div class="wizard-step" data-step="6" data-complete="false">6</div>
+          <div class="wizard-step" data-step="7" data-complete="false">7</div>
+          <div class="wizard-step" data-step="8" data-complete="false">8</div>
+          <div class="wizard-step" data-step="9" data-complete="false">9</div>
+          <div class="wizard-step" data-step="10" data-complete="false">10</div>
+        </div>
+      </div>
+      <button class="wizard-btn next" id="wizardNext">
+        <span>Next →</span>
+      </button>
+    </div>
+
+    <form id="regForm" novalidate class="keyboard-only">
+      <!-- Question 1: Farmer Information -->
+      <section class="form-section draggable-section resizable-section" id="farmerInfoSection" data-section="1" draggable="false">
+        <div class="section-header">
+          <div class="drag-handle" title="Drag to reorder" aria-label="Drag handle">
+            <span class="drag-icon">☰</span>
+          </div>
+          <h2 class="section-title" tabindex="0">🌾 Question 1: Farmer Information</h2>
+          <span class="section-status" aria-live="polite"></span>
+          <div class="resize-handle" title="Drag to resize" aria-label="Resize handle">
+            <span class="resize-icon">↔</span>
+          </div>
+        </div>
+        <div class="section-content">
+          <div class="row icon-row">
+            <label for="farmerName"><img src="icons/user.svg" class="icon-img" alt="" /> Farmer Name</label>
+            <input type="text" id="farmerName" placeholder="Enter your full name" required minlength="3" 
+                   aria-describedby="farmerName-hint" data-section="1" data-voice-label="farmer name">
+            <span class="field-hint" id="farmerName-hint">Enter your full name as registered</span>
+            <span class="field-error" id="farmerName-error" role="alert"></span>
+          </div>
+          <div class="row icon-row">
+            <label for="farmerPhone"><img src="icons/mail.svg" class="icon-img" alt="" /> Contact Number</label>
+            <input type="tel" id="farmerPhone" placeholder="0300-1234567" required 
+                   aria-describedby="farmerPhone-hint" data-section="1" data-voice-label="contact number" pattern="[0-9-+() ]+">
+            <span class="field-hint" id="farmerPhone-hint">Enter your mobile or landline number</span>
+            <span class="field-error" id="farmerPhone-error" role="alert"></span>
+          </div>
+          <div class="row icon-row">
+            <label for="farmerEmail"><img src="icons/mail.svg" class="icon-img" alt="" /> Email (Optional)</label>
+            <input type="email" id="farmerEmail" placeholder="farmer@example.com" 
+                   aria-describedby="farmerEmail-hint" data-section="1" data-voice-label="email">
+            <span class="field-hint" id="farmerEmail-hint">Email address for receiving agricultural updates</span>
+          </div>
+        </div>
+        <div class="section-footer">
+          <span class="section-progress">Fields: <span class="completed">0</span>/3</span>
+        </div>
+      </section>
+
+      <!-- Question 2: Farm Location & Size -->
+      <section class="form-section draggable-section resizable-section" id="farmLocationSection" data-section="2" draggable="false">
+        <div class="section-header">
+          <div class="drag-handle" title="Drag to reorder" aria-label="Drag handle">
+            <span class="drag-icon">☰</span>
+          </div>
+          <h2 class="section-title" tabindex="0">📍 Question 2: Farm Location & Size</h2>
+          <span class="section-status" aria-live="polite"></span>
+          <div class="resize-handle" title="Drag to resize" aria-label="Resize handle">
+            <span class="resize-icon">↔</span>
+          </div>
+        </div>
+        <div class="section-content">
+          <div class="row icon-row">
+            <label for="farmDistrict"><img src="icons/location.svg" class="icon-img" alt="" /> District</label>
+            <div class="menu-input-wrapper">
+              <input type="text" id="farmDistrict" placeholder="Select or enter district" required 
+                     aria-describedby="farmDistrict-hint" data-section="2" data-voice-label="district">
+              <button type="button" class="menu-select-btn" id="districtMenuBtn" aria-label="Select district" title="Select district">
+                <span>▼</span>
+              </button>
+              <div class="field-menu" id="districtMenu" role="menu">
+                <button class="field-menu-item" role="menuitem" data-value="Lahore">Lahore</button>
+                <button class="field-menu-item" role="menuitem" data-value="Faisalabad">Faisalabad</button>
+                <button class="field-menu-item" role="menuitem" data-value="Multan">Multan</button>
+                <button class="field-menu-item" role="menuitem" data-value="Sargodha">Sargodha</button>
+                <button class="field-menu-item" role="menuitem" data-value="Gujranwala">Gujranwala</button>
+                <button class="field-menu-item" role="menuitem" data-value="Sheikhupura">Sheikhupura</button>
+                <div class="field-menu-divider"></div>
+                <button class="field-menu-item" role="menuitem" data-value="custom">Enter Custom District</button>
+              </div>
+            </div>
+            <span class="field-hint" id="farmDistrict-hint">Select your district from the list</span>
+            <span class="field-error" id="farmDistrict-error" role="alert"></span>
+          </div>
+          <div class="row icon-row">
+            <label for="farmSize"><img src="icons/map.svg" class="icon-img" alt="" /> Farm Size (Acres)</label>
+            <input type="number" id="farmSize" placeholder="e.g., 5, 10, 25" required min="0.1" step="0.1"
+                   aria-describedby="farmSize-hint" data-section="2" data-voice-label="farm size">
+            <span class="field-hint" id="farmSize-hint">Enter total farm area in acres</span>
+            <span class="field-error" id="farmSize-error" role="alert"></span>
+          </div>
+          <div class="row">
+            <label for="getLocation" class="location-label">
+              <button type="button" id="getLocation" class="btn location-btn" tabindex="0">
+                📍 Get Farm Location
+              </button>
+            </label>
+            <div id="locationStatus" class="location-status" aria-live="polite"></div>
+          </div>
+          <div class="row">
+            <div id="map" class="map-container" role="application" aria-label="Map showing your farm location" tabindex="0"></div>
+          </div>
+        </div>
+        <div class="section-footer">
+          <span class="section-progress">Fields: <span class="completed">0</span>/2</span>
+        </div>
+      </section>
+
+      <!-- Question 3: Farm Type & Land Ownership -->
+      <section class="form-section draggable-section resizable-section" id="farmTypeSection" data-section="3" draggable="false">
+        <div class="section-header">
+          <div class="drag-handle" title="Drag to reorder" aria-label="Drag handle">
+            <span class="drag-icon">☰</span>
+          </div>
+          <h2 class="section-title" tabindex="0">🏡 Question 3: Farm Type & Land Ownership</h2>
+          <span class="section-status" aria-live="polite"></span>
+          <div class="resize-handle" title="Drag to resize" aria-label="Resize handle">
+            <span class="resize-icon">↔</span>
+          </div>
+        </div>
+        <div class="section-content">
+          <div class="row icon-row">
+            <label for="farmType"><img src="icons/map.svg" class="icon-img" alt="" /> Farm Type</label>
+            <select id="farmType" required aria-describedby="farmType-hint" data-section="3" data-voice-label="farm type">
+              <option value="">Select farm type</option>
+              <option value="subsistence">Subsistence Farming</option>
+              <option value="commercial">Commercial Farming</option>
+              <option value="mixed">Mixed Farming</option>
+              <option value="organic">Organic Farming</option>
+              <option value="dairy">Dairy Farm</option>
+              <option value="poultry">Poultry Farm</option>
+            </select>
+            <span class="field-hint" id="farmType-hint">Select the primary type of your farm</span>
+            <span class="field-error" id="farmType-error" role="alert"></span>
+          </div>
+          <div class="row icon-row">
+            <label for="landOwnership"><img src="icons/lock.svg" class="icon-img" alt="" /> Land Ownership</label>
+            <select id="landOwnership" required aria-describedby="landOwnership-hint" data-section="3" data-voice-label="land ownership">
+              <option value="">Select ownership type</option>
+              <option value="owned">Owned</option>
+              <option value="leased">Leased</option>
+              <option value="shared">Shared/Partnership</option>
+              <option value="government">Government Land</option>
+            </select>
+            <span class="field-hint" id="landOwnership-hint">Select how you own or access the land</span>
+            <span class="field-error" id="landOwnership-error" role="alert"></span>
+          </div>
+        </div>
+        <div class="section-footer">
+          <span class="section-progress">Fields: <span class="completed">0</span>/2</span>
+        </div>
+      </section>
+
+      <!-- Question 4: Crops Grown -->
+      <section class="form-section draggable-section resizable-section" id="cropsSection" data-section="4" draggable="false">
+        <div class="section-header">
+          <div class="drag-handle" title="Drag to reorder" aria-label="Drag handle">
+            <span class="drag-icon">☰</span>
+          </div>
+          <h2 class="section-title" tabindex="0">🌾 Question 4: Crops Grown</h2>
+          <span class="section-status" aria-live="polite"></span>
+          <div class="resize-handle" title="Drag to resize" aria-label="Resize handle">
+            <span class="resize-icon">↔</span>
+          </div>
+        </div>
+        <div class="section-content">
+          <div class="row icon-row">
+            <label for="cropsGrown"><img src="icons/calendar.svg" class="icon-img" alt="" /> Main Crops Grown</label>
+            <div class="menu-input-wrapper">
+              <input type="text" id="cropsGrown" placeholder="e.g., Wheat, Rice, Cotton" required 
+                     aria-describedby="cropsGrown-hint" data-section="4" data-voice-label="crops grown">
+              <button type="button" class="menu-select-btn" id="cropsMenuBtn" aria-label="Select common crops" title="Select common crops">
+                <span>▼</span>
+              </button>
+              <div class="field-menu" id="cropsMenu" role="menu">
+                <button class="field-menu-item" role="menuitem" data-value="Wheat">Wheat</button>
+                <button class="field-menu-item" role="menuitem" data-value="Rice">Rice</button>
+                <button class="field-menu-item" role="menuitem" data-value="Cotton">Cotton</button>
+                <button class="field-menu-item" role="menuitem" data-value="Sugarcane">Sugarcane</button>
+                <button class="field-menu-item" role="menuitem" data-value="Maize">Maize</button>
+                <button class="field-menu-item" role="menuitem" data-value="Potato">Potato</button>
+                <button class="field-menu-item" role="menuitem" data-value="Tomato">Tomato</button>
+                <div class="field-menu-divider"></div>
+                <button class="field-menu-item" role="menuitem" data-value="custom">Enter Custom Crops</button>
+              </div>
+            </div>
+            <span class="field-hint" id="cropsGrown-hint">List main crops you grow (separate with commas)</span>
+            <span class="field-error" id="cropsGrown-error" role="alert"></span>
+          </div>
+          <div class="row icon-row">
+            <label for="cropSeason"><img src="icons/calendar.svg" class="icon-img" alt="" /> Growing Season</label>
+            <select id="cropSeason" required aria-describedby="cropSeason-hint" data-section="4" data-voice-label="growing season">
+              <option value="">Select season</option>
+              <option value="kharif">Kharif (Summer: May-October)</option>
+              <option value="rabi">Rabi (Winter: November-April)</option>
+              <option value="both">Both Kharif & Rabi</option>
+              <option value="year-round">Year-round</option>
+            </select>
+            <span class="field-hint" id="cropSeason-hint">Select the main growing season</span>
+            <span class="field-error" id="cropSeason-error" role="alert"></span>
+          </div>
+        </div>
+        <div class="section-footer">
+          <span class="section-progress">Fields: <span class="completed">0</span>/2</span>
+        </div>
+      </section>
+
+      <!-- Question 5: Livestock/Cattle Information -->
+      <section class="form-section draggable-section resizable-section" id="livestockSection" data-section="5" draggable="false">
+        <div class="section-header">
+          <div class="drag-handle" title="Drag to reorder" aria-label="Drag handle">
+            <span class="drag-icon">☰</span>
+          </div>
+          <h2 class="section-title" tabindex="0">🐄 Question 5: Livestock & Cattle Information</h2>
+          <span class="section-status" aria-live="polite"></span>
+          <div class="resize-handle" title="Drag to resize" aria-label="Resize handle">
+            <span class="resize-icon">↔</span>
+          </div>
+        </div>
+        <div class="section-content">
+          <div class="row icon-row">
+            <label for="livestockType"><img src="icons/user.svg" class="icon-img" alt="" /> Livestock Type</label>
+            <div class="menu-input-wrapper">
+              <input type="text" id="livestockType" placeholder="e.g., Cows, Buffaloes, Goats, Sheep" 
+                     aria-describedby="livestockType-hint" data-section="5" data-voice-label="livestock type">
+              <button type="button" class="menu-select-btn" id="livestockMenuBtn" aria-label="Select livestock" title="Select livestock">
+                <span>▼</span>
+              </button>
+              <div class="field-menu" id="livestockMenu" role="menu">
+                <button class="field-menu-item" role="menuitem" data-value="Cattle (Cows/Buffaloes)">Cattle (Cows/Buffaloes)</button>
+                <button class="field-menu-item" role="menuitem" data-value="Goats">Goats</button>
+                <button class="field-menu-item" role="menuitem" data-value="Sheep">Sheep</button>
+                <button class="field-menu-item" role="menuitem" data-value="Poultry (Chickens)">Poultry (Chickens)</button>
+                <button class="field-menu-item" role="menuitem" data-value="None">No Livestock</button>
+                <div class="field-menu-divider"></div>
+                <button class="field-menu-item" role="menuitem" data-value="custom">Enter Custom</button>
+              </div>
+            </div>
+            <span class="field-hint" id="livestockType-hint">Select or enter types of livestock you keep (if any)</span>
+          </div>
+          <div class="row icon-row">
+            <label for="livestockCount"><img src="icons/map.svg" class="icon-img" alt="" /> Number of Animals</label>
+            <input type="number" id="livestockCount" placeholder="e.g., 10, 25, 50" min="0" 
+                   aria-describedby="livestockCount-hint" data-section="5" data-voice-label="number of animals">
+            <span class="field-hint" id="livestockCount-hint">Enter total number of livestock (leave blank if none)</span>
+          </div>
+        </div>
+        <div class="section-footer">
+          <span class="section-progress">Fields: <span class="completed">0</span>/2</span>
+        </div>
+      </section>
+
+      <!-- Question 6: Irrigation Methods -->
+      <section class="form-section draggable-section resizable-section" id="irrigationSection" data-section="6" draggable="false">
+        <div class="section-header">
+          <div class="drag-handle" title="Drag to reorder" aria-label="Drag handle">
+            <span class="drag-icon">☰</span>
+          </div>
+          <h2 class="section-title" tabindex="0">💧 Question 6: Irrigation Methods</h2>
+          <span class="section-status" aria-live="polite"></span>
+          <div class="resize-handle" title="Drag to resize" aria-label="Resize handle">
+            <span class="resize-icon">↔</span>
+          </div>
+        </div>
+        <div class="section-content">
+          <div class="row icon-row">
+            <label for="irrigationMethod"><img src="icons/location.svg" class="icon-img" alt="" /> Primary Irrigation Method</label>
+            <select id="irrigationMethod" required aria-describedby="irrigationMethod-hint" data-section="6" data-voice-label="irrigation method">
+              <option value="">Select method</option>
+              <option value="canal">Canal Irrigation</option>
+              <option value="tube-well">Tube Well</option>
+              <option value="drip">Drip Irrigation</option>
+              <option value="sprinkler">Sprinkler System</option>
+              <option value="rain-fed">Rain-fed (No Irrigation)</option>
+              <option value="mixed">Mixed Methods</option>
+            </select>
+            <span class="field-hint" id="irrigationMethod-hint">Select your primary water source for crops</span>
+            <span class="field-error" id="irrigationMethod-error" role="alert"></span>
+          </div>
+          <div class="row icon-row">
+            <label for="waterAvailability"><img src="icons/map.svg" class="icon-img" alt="" /> Water Availability</label>
+            <select id="waterAvailability" required aria-describedby="waterAvailability-hint" data-section="6" data-voice-label="water availability">
+              <option value="">Select availability</option>
+              <option value="sufficient">Sufficient throughout year</option>
+              <option value="seasonal">Seasonal availability</option>
+              <option value="limited">Limited/Scarce</option>
+              <option value="irregular">Irregular supply</option>
+            </select>
+            <span class="field-hint" id="waterAvailability-hint">How would you rate water availability?</span>
+            <span class="field-error" id="waterAvailability-error" role="alert"></span>
+          </div>
+        </div>
+        <div class="section-footer">
+          <span class="section-progress">Fields: <span class="completed">0</span>/2</span>
+        </div>
+      </section>
+
+      <!-- Question 7: Fertilizer & Pesticide Usage -->
+      <section class="form-section draggable-section resizable-section" id="fertilizerSection" data-section="7" draggable="false">
+        <div class="section-header">
+          <div class="drag-handle" title="Drag to reorder" aria-label="Drag handle">
+            <span class="drag-icon">☰</span>
+          </div>
+          <h2 class="section-title" tabindex="0">🌱 Question 7: Fertilizer & Pesticide Usage</h2>
+          <span class="section-status" aria-live="polite"></span>
+          <div class="resize-handle" title="Drag to resize" aria-label="Resize handle">
+            <span class="resize-icon">↔</span>
+          </div>
+        </div>
+        <div class="section-content">
+          <div class="row icon-row">
+            <label for="fertilizerType"><img src="icons/calendar.svg" class="icon-img" alt="" /> Fertilizer Type Used</label>
+            <select id="fertilizerType" required aria-describedby="fertilizerType-hint" data-section="7" data-voice-label="fertilizer type">
+              <option value="">Select type</option>
+              <option value="chemical">Chemical Fertilizers (Urea, DAP, etc.)</option>
+              <option value="organic">Organic/Compost</option>
+              <option value="mixed">Mixed (Chemical + Organic)</option>
+              <option value="none">No Fertilizers</option>
+            </select>
+            <span class="field-hint" id="fertilizerType-hint">What type of fertilizers do you use?</span>
+            <span class="field-error" id="fertilizerType-error" role="alert"></span>
+          </div>
+          <div class="row icon-row">
+            <label for="pesticideUsage"><img src="icons/lock.svg" class="icon-img" alt="" /> Pesticide Usage</label>
+            <select id="pesticideUsage" required aria-describedby="pesticideUsage-hint" data-section="7" data-voice-label="pesticide usage">
+              <option value="">Select usage</option>
+              <option value="regular">Regular use</option>
+              <option value="occasional">Occasional use (when needed)</option>
+              <option value="minimal">Minimal use</option>
+              <option value="none">No pesticides</option>
+            </select>
+            <span class="field-hint" id="pesticideUsage-hint">How often do you use pesticides?</span>
+            <span class="field-error" id="pesticideUsage-error" role="alert"></span>
+          </div>
+        </div>
+        <div class="section-footer">
+          <span class="section-progress">Fields: <span class="completed">0</span>/2</span>
+        </div>
+      </section>
+
+      <!-- Question 8: Crop Yield & Production -->
+      <section class="form-section draggable-section resizable-section" id="yieldSection" data-section="8" draggable="false">
+        <div class="section-header">
+          <div class="drag-handle" title="Drag to reorder" aria-label="Drag handle">
+            <span class="drag-icon">☰</span>
+          </div>
+          <h2 class="section-title" tabindex="0">📊 Question 8: Crop Yield & Production</h2>
+          <span class="section-status" aria-live="polite"></span>
+          <div class="resize-handle" title="Drag to resize" aria-label="Resize handle">
+            <span class="resize-icon">↔</span>
+          </div>
+        </div>
+        <div class="section-content">
+          <div class="row icon-row">
+            <label for="averageYield"><img src="icons/map.svg" class="icon-img" alt="" /> Average Yield per Acre (Munds)</label>
+            <input type="number" id="averageYield" placeholder="e.g., 30, 40, 50" min="0" step="0.1"
+                   aria-describedby="averageYield-hint" data-section="8" data-voice-label="average yield">
+            <span class="field-hint" id="averageYield-hint">Enter average crop yield in munds per acre (1 mund = 40 kg)</span>
+          </div>
+          <div class="row icon-row">
+            <label for="yieldSatisfaction"><img src="icons/user.svg" class="icon-img" alt="" /> Are you satisfied with current yield?</label>
+            <select id="yieldSatisfaction" required aria-describedby="yieldSatisfaction-hint" data-section="8" data-voice-label="yield satisfaction">
+              <option value="">Select option</option>
+              <option value="very-satisfied">Very Satisfied</option>
+              <option value="satisfied">Satisfied</option>
+              <option value="moderate">Moderate</option>
+              <option value="dissatisfied">Dissatisfied</option>
+              <option value="very-dissatisfied">Very Dissatisfied</option>
+            </select>
+            <span class="field-hint" id="yieldSatisfaction-hint">Rate your satisfaction with crop production</span>
+            <span class="field-error" id="yieldSatisfaction-error" role="alert"></span>
+          </div>
+        </div>
+        <div class="section-footer">
+          <span class="section-progress">Fields: <span class="completed">0</span>/2</span>
+        </div>
+      </section>
+
+      <!-- Question 9: Challenges & Issues -->
+      <section class="form-section draggable-section resizable-section" id="challengesSection" data-section="9" draggable="false">
+        <div class="section-header">
+          <div class="drag-handle" title="Drag to reorder" aria-label="Drag handle">
+            <span class="drag-icon">☰</span>
+          </div>
+          <h2 class="section-title" tabindex="0">⚠️ Question 9: Challenges & Issues Faced</h2>
+          <span class="section-status" aria-live="polite"></span>
+          <div class="resize-handle" title="Drag to resize" aria-label="Resize handle">
+            <span class="resize-icon">↔</span>
+          </div>
+        </div>
+        <div class="section-content">
+          <div class="row icon-row">
+            <label for="mainChallenges"><img src="icons/lock.svg" class="icon-img" alt="" /> Main Challenges</label>
+            <textarea id="mainChallenges" rows="4" placeholder="Describe main challenges: water shortage, pests, low prices, climate change, etc." 
+                      aria-describedby="mainChallenges-hint" data-section="9" data-voice-label="main challenges"></textarea>
+            <span class="field-hint" id="mainChallenges-hint">List the main challenges you face in farming</span>
+          </div>
+          <div class="row icon-row">
+            <label for="diseaseProblems"><img src="icons/calendar.svg" class="icon-img" alt="" /> Crop Disease/Pest Problems</label>
+            <select id="diseaseProblems" required aria-describedby="diseaseProblems-hint" data-section="9" data-voice-label="disease problems">
+              <option value="">Select frequency</option>
+              <option value="frequent">Frequent problems</option>
+              <option value="occasional">Occasional problems</option>
+              <option value="rare">Rare problems</option>
+              <option value="none">No major problems</option>
+            </select>
+            <span class="field-hint" id="diseaseProblems-hint">How often do you face crop diseases or pest attacks?</span>
+            <span class="field-error" id="diseaseProblems-error" role="alert"></span>
+          </div>
+        </div>
+        <div class="section-footer">
+          <span class="section-progress">Fields: <span class="completed">0</span>/2</span>
+        </div>
+      </section>
+
+      <!-- Question 10: Need for Guidance & Awareness -->
+      <section class="form-section draggable-section resizable-section" id="guidanceSection" data-section="10" draggable="false">
+        <div class="section-header">
+          <div class="drag-handle" title="Drag to reorder" aria-label="Drag handle">
+            <span class="drag-icon">☰</span>
+          </div>
+          <h2 class="section-title" tabindex="0">📚 Question 10: Need for Guidance & Awareness</h2>
+          <span class="section-status" aria-live="polite"></span>
+          <div class="resize-handle" title="Drag to resize" aria-label="Resize handle">
+            <span class="resize-icon">↔</span>
+          </div>
+        </div>
+        <div class="section-content">
+          <div class="row icon-row">
+            <label for="guidanceNeeds"><img src="icons/user.svg" class="icon-img" alt="" /> What guidance do you need?</label>
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" name="guidance" value="crop-management" data-section="10">
+                <span>Crop Management Techniques</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="guidance" value="pest-control" data-section="10">
+                <span>Pest & Disease Control</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="guidance" value="irrigation" data-section="10">
+                <span>Water Management & Irrigation</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="guidance" value="fertilizer" data-section="10">
+                <span>Fertilizer Usage & Soil Health</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="guidance" value="livestock" data-section="10">
+                <span>Livestock Management</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="guidance" value="market-prices" data-section="10">
+                <span>Market Prices & Selling</span>
+              </label>
+            </div>
+            <span class="field-hint" id="guidanceNeeds-hint">Select all areas where you need guidance (at least one required)</span>
+            <span class="field-error" id="guidanceNeeds-error" role="alert"></span>
+          </div>
+          <div class="row icon-row">
+            <label for="awarenessSource"><img src="icons/mail.svg" class="icon-img" alt="" /> Preferred Source of Information</label>
+            <select id="awarenessSource" required aria-describedby="awarenessSource-hint" data-section="10" data-voice-label="awareness source">
+              <option value="">Select source</option>
+              <option value="mobile-app">Mobile App</option>
+              <option value="sms">SMS Alerts</option>
+              <option value="extension-officer">Extension Officer Visit</option>
+              <option value="training-workshop">Training Workshops</option>
+              <option value="radio-tv">Radio/TV Programs</option>
+              <option value="online-videos">Online Videos</option>
+            </select>
+            <span class="field-hint" id="awarenessSource-hint">How would you prefer to receive agricultural information?</span>
+            <span class="field-error" id="awarenessSource-error" role="alert"></span>
+          </div>
+        </div>
+        <div class="section-footer">
+          <span class="section-progress">Fields: <span class="completed">0</span>/2</span>
+        </div>
+      </section>
+
+      <!-- Actions Section -->
+      <section class="form-section draggable-section resizable-section" id="actionsSection" data-section="11" draggable="false">
+        <div class="section-header">
+          <div class="drag-handle" title="Drag to reorder" aria-label="Drag handle">
+            <span class="drag-icon">☰</span>
+          </div>
+          <h2 class="section-title" tabindex="0">✅ Submit Your Information</h2>
+          <div class="resize-handle" title="Drag to resize" aria-label="Resize handle">
+            <span class="resize-icon">↔</span>
+          </div>
+        </div>
+        <div class="section-content">
+          <div class="row actions">
+            <button type="submit" class="btn primary" tabindex="0">Submit Form (Enter)</button>
+            <button type="reset" class="btn" tabindex="0">Reset Form (Esc)</button>
+          </div>
+        </div>
+        <div class="section-footer">
+          <span class="form-summary">Total Progress: <span class="total-completed">0</span>/20 fields completed</span>
+        </div>
+      </section>
+    </form>
+    
+    <!-- Feedback Section -->
+    <section class="feedback-section">
+      <div class="feedback-container">
+        <h2 class="feedback-title">We Value Your Feedback</h2>
+        <p class="feedback-description">
+          Help us improve this form by sharing your experience, suggestions, or reporting any issues.
+        </p>
+        <a href="https://forms.gle/W2eXmLyMA4rzXV1t9" 
+           target="_blank" 
+           rel="noopener noreferrer"
+           class="feedback-btn"
+           id="feedbackLink"
+           aria-label="Open feedback form in new window"
+           tabindex="0">
+          <span class="feedback-icon">💬</span>
+          <span>Provide Feedback</span>
+          <span class="external-link-icon" aria-hidden="true">↗</span>
+        </a>
+        <p class="feedback-note">
+          <small>Opens in a new window. Your feedback helps us enhance the user experience.</small>
+        </p>
+      </div>
+    </section>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
